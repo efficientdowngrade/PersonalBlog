@@ -99,7 +99,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
       .home { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; width: 100%; max-width: 100%; margin: 0; padding: 3em 1rem; box-sizing: border-box; } section { width: 100%; max-width: 44rem; justify-self: start; }
       article { padding: 1.5rem 0; border-top: 1px solid var(--line); }
       article[hidden] { display: none; }
-      article h2 { margin: .25rem 0; }
+      article h2 { margin: .25rem 0; font-weight: 700; }
       time { color: var(--muted); font-size: .85em; }
       aside { align-self: start; position: sticky; top: 1rem; font-size: .85rem; }
       .month { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
@@ -114,7 +114,6 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
         aside { position: static; order: -1; }
       }
       article { position: relative; }
-      article h2 a::after { content: ''; position: absolute; inset: 0; }
     </style>
   </body>
 </html>
