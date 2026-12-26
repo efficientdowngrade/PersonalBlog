@@ -1,59 +1,118 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
----
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 
-<!doctype html>
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const day = (d: Date) => d.toISOString().slice(0, 10);
+---
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <Header />
+    <main class="home">
+      <section>
+        <h1 id="heading">Recent posts</h1>
+        <p id="empty" hidden>No posts on or before that date.</p>
+        {posts.map((post) => (
+          <article data-date={day(post.data.pubDate)}>
+            <time datetime={day(post.data.pubDate)}>{day(post.data.pubDate)}</time>
+            <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+            <p>{post.data.description}</p>
+          </article>
+        ))}
+      </section>
+      <aside aria-label="Find posts by date">
+        <div class="month">
+          <button id="prev" aria-label="Previous month">‹</button>
+          <strong id="label"></strong>
+          <button id="next" aria-label="Next month">›</button>
+        </div>
+        <div id="grid"></div>
+        <label>Go to date <input type="date" id="jump" /></label>
+        <button id="reset">Show recent posts</button>
+      </aside>
+    </main>
+    <Footer />
+
+    <script>
+      const $ = (id: string) => document.getElementById(id)!;
+      const articles = [...document.querySelectorAll<HTMLElement>('article[data-date]')];
+      const dates = new Set(articles.map((a) => a.dataset.date));
+      const jump = $('jump') as HTMLInputElement;
+      let selected = '';
+      let view = new Date((articles[0]?.dataset.date ?? new Date().toISOString().slice(0, 10)).slice(0, 7) + '-01');
+
+      function draw() {
+        const matches = articles.filter((a) => !selected || a.dataset.date! <= selected);
+        articles.forEach((a) => (a.hidden = !matches.slice(0, 8).includes(a)));
+        $('heading').textContent = selected ? `Posts up to ${selected}` : 'Recent posts';
+        $('empty').hidden = matches.length > 0;
+
+        const y = view.getUTCFullYear();
+        const m = view.getUTCMonth();
+        $('label').textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const grid = $('grid');
+        grid.replaceChildren();
+        ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((d) => {
+          grid.append(Object.assign(document.createElement('span'), { textContent: d }));
+        });
+        const offset = (view.getUTCDay() + 6) % 7;
+        for (let i = 0; i < offset; i++) grid.append(document.createElement('span'));
+        const count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        for (let d = 1; d <= count; d++) {
+          const iso = new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+          const b = document.createElement('button');
+          b.textContent = String(d);
+          b.disabled = !dates.has(iso);
+          b.setAttribute('aria-pressed', String(iso === selected));
+          b.onclick = () => select(iso);
+          grid.append(b);
+        }
+      }
+
+      function select(iso: string) {
+        selected = iso;
+        jump.value = iso;
+        if (iso) view = new Date(iso.slice(0, 7) + '-01');
+        draw();
+      }
+
+      const move = (step: number) => {
+        view.setUTCMonth(view.getUTCMonth() + step);
+        draw();
+      };
+      $('prev').onclick = () => move(-1);
+      $('next').onclick = () => move(1);
+      $('reset').onclick = () => select('');
+      jump.onchange = () => select(jump.value);
+      draw();
+    </script>
+
+    <style>
+      .home { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; width: 62rem; max-width: 100%; }
+      article { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+      article[hidden] { display: none; }
+      article h2 { margin: .25rem 0; }
+      time { color: var(--muted); font-size: .85em; }
+      aside { align-self: start; position: sticky; top: 1rem; font-size: .85rem; }
+      .month { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+      #grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin-bottom: 1rem; }
+      aside button, aside :global(#grid button), input { background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: .3rem .5rem; font: inherit; cursor: pointer; }
+      aside :global(#grid button) { padding: .3rem 0; border-color: var(--link); }
+      aside :global(#grid button:disabled) { background: none; border-color: transparent; color: var(--muted); cursor: default; }
+      aside :global(#grid button[aria-pressed='true']) { background: var(--link); color: var(--bg); }
+      input { width: 100%; margin: .25rem 0 .75rem; }
+      @media (max-width: 720px) {
+        .home { grid-template-columns: 1fr; }
+        aside { position: static; order: -1; }
+      }
+    </style>
+  </body>
 </html>

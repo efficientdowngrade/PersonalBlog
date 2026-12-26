@@ -139,3 +139,13 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+
+/* Dark theme */
+:root { color-scheme: dark; --bg: #14171f; --surface: #1d212c; --line: #303646; --text: #d8dce6; --muted: #8d95a8; --link: #8fb4ff; }
+html body { background: var(--bg); color: var(--text); }
+html body header { background: var(--surface); box-shadow: none; border-bottom: 1px solid var(--line); }
+html body footer { background: var(--bg); color: var(--muted); border-top: 1px solid var(--line); }
+html body :is(h1, h2, h3, h4, h5, h6, strong, .title, header nav a, header h2 a) { color: var(--text); }
+html body main a { color: var(--link); }
+html body :is(.date, footer a) { color: var(--muted); }
+html body :is(code, pre:not(.astro-code)) { background: var(--surface); }
