@@ -36,7 +36,6 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
         </div>
         <div id="grid"></div>
         <label>Go to date <input type="date" id="jump" /></label>
-        <button id="reset">Show recent posts</button>
       </aside>
     </main>
     <Footer />
@@ -90,13 +89,12 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
       };
       $('prev').onclick = () => move(-1);
       $('next').onclick = () => move(1);
-      $('reset').onclick = () => select('');
       jump.onchange = () => select(jump.value);
       draw();
     </script>
 
     <style>
-      .home { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; width: 100%; max-width: 100%; margin: 0; padding: 3em 1rem; box-sizing: border-box; } section { width: 100%; max-width: 44rem; justify-self: center; }
+      .home { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; width: 100%; max-width: 100%; margin: 0; padding: 3em 1rem; box-sizing: border-box; } section { width: 100%; max-width: 44rem; justify-self: start; }
       article { padding: 1.5rem 0; border-top: 1px solid var(--line); }
       article[hidden] { display: none; }
       article h2 { margin: .25rem 0; }
@@ -108,7 +106,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
       aside :global(#grid button) { padding: .3rem 0; border-color: var(--link); }
       aside :global(#grid button:disabled) { background: none; border-color: transparent; color: var(--muted); cursor: default; }
       aside :global(#grid button[aria-pressed='true']) { background: var(--link); color: var(--bg); }
-      input { width: 100%; margin: .25rem 0 .75rem; }
+      input { box-sizing: border-box; width: 100%; margin: .25rem 0 .75rem; }
       @media (max-width: 720px) {
         .home { grid-template-columns: 1fr; }
         aside { position: static; order: -1; }
