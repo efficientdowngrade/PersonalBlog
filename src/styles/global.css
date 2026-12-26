@@ -153,3 +153,6 @@ html body :is(code, pre:not(.astro-code)) { background: var(--surface); }
 html body, html body * { font-family: 'Minecraft', monospace !important; color: #d8dce6 !important; }
 /* keep the selected calendar day readable */
 html body button[aria-pressed='true'] { color: #14171f !important; }
+/* One text colour */
+html body, html body * { color: #d8dce6 !important; }
+html body button[aria-pressed='true'] { color: #14171f !important; }
