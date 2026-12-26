@@ -150,12 +150,6 @@ html body main a { color: var(--link); }
 html body :is(.date, footer a) { color: var(--muted); }
 html body :is(code, pre:not(.astro-code)) { background: var(--surface); }
 
-/* Minecraft font */
-@font-face { font-family: 'Minecraft'; src: url('/fonts/Minecraft.ttf') format('truetype'); font-display: swap; }
 html body, html body * { font-family: 'Minecraft', monospace !important; color: #d8dce6 !important; }
-html body { font-size: 18px; line-height: 1.6; }
-html body h1 { font-size: 2.2em; }
-html body h2 { font-size: 1.6em; }
-html body h3 { font-size: 1.3em; }
 /* keep the selected calendar day readable */
 html body button[aria-pressed='true'] { color: #14171f !important; }

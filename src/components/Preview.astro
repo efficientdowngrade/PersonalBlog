@@ -1,0 +1,14 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content } = await render(post);
+---
+<div class="preview"><Content /></div>
+{post.data.heroImage && <Image class="thumb" src={post.data.heroImage} alt="" width={480} />}
+<style>
+  .preview { line-height: 1.6; max-height: 8em; overflow: hidden; margin-top: .75rem; }
+  .preview :global(*) { margin: 0; padding: 0; font-size: inherit; line-height: 1.6; }
+  .preview :global(:is(img, video, iframe, table)) { display: none; }
+  .thumb { display: block; width: 240px; max-width: 100%; height: auto; margin-top: 1rem; border-radius: 6px; }
+</style>
