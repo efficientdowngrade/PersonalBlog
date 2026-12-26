@@ -1,7 +1,14 @@
 {
-  "name": "personalblog",
-  "compatibility_date": "2026-12-17",
-  "assets": {
-    "directory": "./dist"
-  }
+	"name": "personalblog",
+	"compatibility_date": "2026-12-17",
+	"assets": {
+		"directory": "./dist"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "MESSAGES",
+			"id": "d4cf2135ee2a4fadbaa7bd1eeb6730dc",
+			"remote": true
+		}
+	]
 }
