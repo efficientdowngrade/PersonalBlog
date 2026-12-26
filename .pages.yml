@@ -1,0 +1,15 @@
+media:
+  input: src/assets/uploads
+  output: ../../assets/uploads
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    filename: '{primary}.md'
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: description, type: text, required: true }
+      - { name: pubDate, label: Date, type: date, required: true }
+      - { name: heroImage, label: Cover image, type: image }
+      - { name: body, type: rich-text }
